@@ -1,4 +1,3 @@
-```markdown
 # 07. File Management, Search & Text Processing
 
 ## Basic File Operations
