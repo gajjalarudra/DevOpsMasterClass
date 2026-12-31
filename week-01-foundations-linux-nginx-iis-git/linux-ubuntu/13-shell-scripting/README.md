@@ -142,19 +142,67 @@ else
 fi
 ```
 
-Common tests:
+### Condition Operators Used in This Tutorial
 
-| Test | Meaning |
+The examples use Bash's `[[ ... ]]` test syntax. The spaces inside the brackets are required.
+
+| Operator / example | Meaning |
 | :--- | :--- |
-| `[[ -f $path ]]` | Path exists and is a regular file |
-| `[[ -d $path ]]` | Path exists and is a directory |
-| `[[ -e $path ]]` | Path exists |
-| `[[ -r $path ]]` | Path is readable |
-| `[[ -n $value ]]` | String is not empty |
-| `[[ $left == "$right" ]]` | Strings are equal |
-| `(( count > 0 ))` | Arithmetic/numeric comparison |
+| `$#` | Number of arguments supplied to the script |
+| `-eq` | Integer equals; for example, `[[ $# -eq 1 ]]` means exactly one argument |
+| `-ne` | Integer is not equal; `[[ $# -ne 1 ]]` means the argument count is not one |
+| `-lt` / `-le` | Integer is less than / less than or equal to |
+| `-gt` / `-ge` | Integer is greater than / greater than or equal to |
+| `-f "$path"` | Path exists and is a regular file |
+| `-d "$path"` | Path exists and is a directory |
+| `-e "$path"` | Path exists (file, directory, or another filesystem object) |
+| `-r "$path"` | Path exists and is readable by this process |
+| `-w "$path"` | Path exists and is writable by this process |
+| `-n "$value"` | String is not empty |
+| `==` | Strings are equal; in `[[ ]]`, an unquoted wildcard on the right can be used as a pattern |
+| `!=` | Strings are not equal |
+| `=~` | Left-hand string matches a regular expression on the right |
+| `!` | NOT: reverses the result of a test; for example, `! -f "$path"` means it is not a regular file |
+| `&&` | AND: both conditions must be true |
+| `||` | OR: at least one condition must be true |
+| `(( number > 0 ))` | Arithmetic condition; compares numbers using arithmetic operators such as `<`, `>`, and `==` |
 
-Use `&&` for “and” and `||` for “or” inside `[[ ... ]]`.
+For example, `[[ $# -lt 2 || $# -gt 3 ]]` is true when fewer than two **or** more than three arguments were supplied. `[[ ! -d $log_dir ]]` is true when the path is **not** a directory.
+
+Some examples use `if ! command ...` rather than `[[ ... ]]`. Commands return an exit status: `0` means success and a non-zero number means failure. `!` reverses that result, so `if ! id "$username"` runs its `then` block when the `id` command fails (in this script, when the user does not exist).
+
+### Logical Operators: `&&` (AND) and `||` (OR)
+
+Inside `[[ ... ]]`, `&&` means **both conditions must be true**; `||` means **at least one condition must be true**:
+
+```bash
+file="/etc/passwd"
+
+# AND: the path must be a regular file and readable
+if [[ -f $file && -r $file ]]; then
+    echo "File exists and is readable."
+fi
+
+# OR: report an error if the path is missing or not readable
+if [[ ! -e $file || ! -r $file ]]; then
+    echo "File is missing or cannot be read."
+fi
+```
+
+Between commands, the same symbols control what runs next:
+
+```bash
+file="/etc/passwd"
+backup_dir="/tmp/passwd-backup"
+
+# Run the copy only if creating the directory succeeded
+mkdir -p "$backup_dir" && cp "$file" "$backup_dir/"
+
+# Print this message only if the command fails
+cp "$file" "$backup_dir/" || echo "Copy command failed."
+```
+
+With commands, `&&` runs the next command only after success, while `||` runs it only after a non-zero exit status. A command can fail for reasons other than the one you expect, so use an `if` statement when you need to handle specific errors differently.
 
 This example checks whether a provided path is a file. Save it as `check-file.sh`, then try an existing file and a missing one:
 
