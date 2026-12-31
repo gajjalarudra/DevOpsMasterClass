@@ -23,3 +23,12 @@
 | `sudo chage -l devops` | Views password aging/expiration info | Security audits & compliance checks |
 | `last` | Shows recent user login history | Audit who accessed a server during an incident |
 | `who` / `w` | Shows currently logged-in users and their activity | Check active SSH sessions before rebooting |
+
+## Difference Between `useradd` and `adduser`
+
+| Command | Type | Home directory | Password and prompts |
+| :--- | :--- | :--- | :--- |
+| `useradd` | Low-level system utility | Does not create the home directory unless `-m` is specified, for example `sudo useradd -m devops` | No interactive setup; set the password separately with `sudo passwd devops` |
+| `adduser` | Interactive, user-friendly wrapper on Ubuntu/Debian | Creates `/home/devops` by default and copies files from `/etc/skel` | Prompts for a password and basic user information |
+
+Use `sudo useradd -m -s /bin/bash devops` when writing scripts or when you need to control account options explicitly. Use `sudo adduser devops` for a quick interactive setup on Ubuntu or Debian.
