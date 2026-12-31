@@ -2,6 +2,17 @@
 
 Everything in Linux starts at the root directory (`/`). Unlike Windows, there are no `C:\` or `D:\` drives—storage devices are **mounted** into directories.
 
+## Why Mounting Matters
+A disk or network storage volume is not automatically accessible by its name. It is made available by mounting it at a directory, for example an AWS EBS data volume at `/mnt/data`. Paths such as `/mnt/data`, `/var/lib/docker`, and `/` may live on different storage devices.
+
+## How to Choose a Directory
+- **Configuration:** `/etc`
+- **Application logs and runtime data:** `/var`
+- **Third-party application software:** `/opt`
+- **Temporary working files:** `/tmp`
+- **Regular user files:** `/home/<user>`
+- **Administrator files:** `/root`
+
 ## Standard Directories You Will Use Daily
 
 | Directory | Purpose | DevOps Example |

@@ -96,3 +96,32 @@ grep -c "ERROR" app.log
 ```
 
 Useful `grep` options include `-i` for case-insensitive matching, `-r` or `-R` for recursive search, `-n` for line numbers, `-E` for extended regular expressions, `-F` for fixed text, `-v` for lines that do not match, and `-l` for matching filenames.
+
+## `find` vs `grep`
+
+| Task | Use |
+| :--- | :--- |
+| Search for a filename or directory | `find` |
+| Search file contents | `grep` |
+| Find files first, then search their contents | `find ... -exec grep ... {} +` |
+
+```bash
+# Find all shell scripts under /opt/app and search them for "API_URL"
+find /opt/app -type f -name "*.sh" -exec grep -nH "API_URL" {} +
+```
+
+## Safe Log-Troubleshooting Workflow
+
+```bash
+# 1. List recent files
+find /var/log -type f -mtime -1
+
+# 2. View the newest lines
+tail -n 100 /var/log/nginx/error.log
+
+# 3. Find matching errors
+grep -inE "error|failed|denied" /var/log/nginx/error.log
+
+# 4. Follow new events while reproducing the issue
+tail -f /var/log/nginx/error.log
+```

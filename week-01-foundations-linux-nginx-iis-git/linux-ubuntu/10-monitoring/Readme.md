@@ -6,6 +6,38 @@
 3. **Disk** — Capacity (`df -h`), inodes (`df -i`), and I/O wait (`iostat`).
 4. **Network** — Open ports, active connections, bandwidth.
 
+## Reading Load Average
+The `uptime` command reports load average for 1, 5, and 15 minutes. Compare the value with the number of CPU cores:
+
+```bash
+uptime
+nproc
+```
+
+- Load below the core count may indicate healthy capacity.
+- Load at or above the core count indicates that tasks are competing for CPU time.
+- A one-minute spike is less concerning than sustained high 5- and 15-minute values.
+
+## Incident Workflow
+
+```bash
+# 1. Confirm the overall resource state
+uptime
+free -h
+df -h
+df -i
+
+# 2. Identify active processes
+top
+
+# 3. Check disk latency and memory activity
+vmstat 1 5
+iostat -xz 1
+
+# 4. Check whether a deleted log is still consuming disk
+lsof +L1
+```
+
 ## Basic to Advanced Commands
 
 | Command | Explanation | Where & How It's Used |

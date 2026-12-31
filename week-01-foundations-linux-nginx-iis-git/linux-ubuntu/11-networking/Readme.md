@@ -6,6 +6,33 @@
 - **Ports & Firewall:** Is the service listening (`0.0.0.0` vs `127.0.0.1`) and allowed by `ufw` / AWS Security Group?
 - **HTTP/TLS:** Does the endpoint return `200 OK` with a valid certificate?
 
+## Basic Connectivity Troubleshooting
+
+```bash
+# 1. Confirm local addresses and routes
+ip a
+ip r
+
+# 2. Confirm DNS resolution
+dig example.com +short
+
+# 3. Confirm the service is listening
+ss -tulnp | grep 8080
+
+# 4. Test locally
+curl -I http://127.0.0.1:8080
+
+# 5. Test remotely
+nc -zv server.example.com 8080
+```
+
+For a remote connection failure, check in this order:
+1. DNS returns the correct address.
+2. The application listens on the expected address and port.
+3. UFW allows the port.
+4. AWS Security Groups and Network ACLs allow the traffic.
+5. Routing and intermediate firewalls allow the connection.
+
 ## Basic to Advanced Commands
 
 | Command | Explanation | Where & How It's Used |

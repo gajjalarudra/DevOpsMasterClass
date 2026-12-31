@@ -5,6 +5,29 @@
 - **Signals:** `SIGTERM` (`15`) asks a process to stop gracefully; `SIGKILL` (`9`) terminates it immediately.
 - **`systemd`:** Ubuntu's init system that manages background services (daemons) like `nginx`, `docker`, and `ssh`.
 
+## Process vs Service
+- A **process** is a running program identified by a PID.
+- A **service** is a process managed by `systemd`, with configuration in a unit file and lifecycle controls.
+- One service may contain several processes, for example a parent server process and worker processes.
+
+## Basic Troubleshooting Flow
+
+```bash
+# 1. Check whether the service is running
+sudo systemctl status nginx
+
+# 2. Read recent service logs
+journalctl -u nginx -n 50 --no-pager
+
+# 3. Confirm the process and listening port
+ps aux | grep nginx
+sudo ss -tulnp | grep 80
+
+# 4. Restart or reload after configuration changes
+sudo nginx -t
+sudo systemctl reload nginx
+```
+
 ## Basic to Advanced Commands
 
 | Command | Explanation | Where & How It's Used |

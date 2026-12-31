@@ -1,5 +1,14 @@
 # 03. Linux Distributions
 
+## Learning Goal
+Recognize the difference between a distribution, a package format, and a package manager.
+
+## Key Terms
+- **Distribution (distro):** A Linux kernel packaged with system tools, a package manager, and default configuration.
+- **Package format:** The file format used to distribute software, such as `.deb` or `.rpm`.
+- **Package manager:** The tool that resolves dependencies and installs, updates, or removes software.
+- **Repository:** A trusted source that provides packages for the package manager.
+
 ## Major Families Used in Enterprise & Cloud
 
 | Family | Distributions | Package Manager | Common Use Case |
@@ -23,3 +32,18 @@
 | `apt-cache policy <pkg>` | Shows installed & candidate versions | Check which version of a tool `apt` will install |
 | `dpkg -i file.deb` | Installs a local `.deb` package file | Install offline tools or vendor agents |
 | `dpkg -l \| grep nginx` | Checks if a specific `.deb` package is installed | Verify package status quickly |
+
+## Ubuntu Update vs Upgrade
+
+```bash
+# Refresh the list of available package versions
+sudo apt update
+
+# Install currently available upgrades
+sudo apt upgrade -y
+
+# Upgrade package dependencies and remove obsolete packages if required
+sudo apt dist-upgrade -y
+```
+
+`apt update` does not install new package versions; `apt upgrade` installs them. Use `dist-upgrade` carefully because it may change package dependencies.

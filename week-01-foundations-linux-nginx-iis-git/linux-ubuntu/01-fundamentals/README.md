@@ -1,9 +1,27 @@
 # 01. Linux Fundamentals
+
+## Learning Goals
+- Open a terminal and identify the logged-in user and system.
+- Read command output and locate detailed help with `man` or `--help`.
+- Use environment variables and `sudo` safely.
+
 ## What is Linux?
 Linux is an open-source, multi-user, multi-tasking operating system kernel originally created by 
 Linus Torvalds in 1991. Combined with GNU utilities and system software, it powers most cloud 
 servers (AWS EC2), Docker containers, Kubernetes nodes, and CI/CD runners.
-## Why DevOps Engineers Must Master Linux- Cloud-native tools (Docker, Kubernetes, OpenTofu, Jenkins, NGINX) run primarily on Linux.- SSH into remote servers requires comfort in a CLI (Command Line Interface) with no GUI.- Automation via Bash scripts and CI/CD pipelines relies directly on Linux commands.
+
+**In simple terms:** the kernel manages the computer's hardware, while applications and commands run in user space.
+
+## Why DevOps Engineers Must Master Linux
+- Cloud-native tools such as Docker, Kubernetes, OpenTofu, Jenkins, and NGINX run primarily on Linux.
+- SSH sessions to remote servers usually require a Command Line Interface (CLI) with no graphical interface.
+- Bash scripts and CI/CD pipelines rely on Linux commands and files.
+
+## Absolute vs Relative Paths
+- An **absolute path** starts at `/`, for example `/var/log/nginx`.
+- A **relative path** starts from the current directory, for example `nginx/error.log` from `/var/log`.
+- `.` means the current directory, `..` means the parent directory, and `~` means the current user's home directory.
+
 ## Basic to Advanced Commands
 | Command | Explanation | Where & How It's Used |
 | :--- | :--- | :--- |

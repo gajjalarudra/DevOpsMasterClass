@@ -19,6 +19,40 @@
 - Public scripts: **`755`**
 - Standard config/text files: **`644`**
 
+## Permission Symbols vs Octal Numbers
+
+| Symbol | Value | Meaning |
+| :--- | :---: | :--- |
+| `r` | 4 | Read |
+| `w` | 2 | Write |
+| `x` | 1 | Execute/search |
+
+To calculate a permission set, add the values for each class:
+
+```text
+rwx = 4 + 2 + 1 = 7
+r-x = 4 + 0 + 1 = 5
+r-- = 4 + 0 + 0 = 4
+```
+
+For a directory, execute permission (`x`) is required to enter it or access a known file inside it. Read permission (`r`) allows listing names, but execute permission is still needed to use those names.
+
+## Owner, Group, and Others
+
+```bash
+# Show owner and group
+ls -l app.conf
+
+# Change owner and group
+sudo chown devops:www-data app.conf
+
+# Change only the group
+sudo chgrp www-data app.conf
+
+# Preview the default permissions mask
+umask
+```
+
 ## Basic to Advanced Commands
 
 | Command | Explanation | Where & How It's Used |

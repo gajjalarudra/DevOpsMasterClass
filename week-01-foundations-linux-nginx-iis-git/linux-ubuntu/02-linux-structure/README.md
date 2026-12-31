@@ -10,6 +10,14 @@
 ## Key Concepts for DevOps
 - **Kernel Space vs User Space:** Applications run in user space and cannot crash hardware directly; kernel enforces isolation (which is also how Docker containers work via **namespaces** and **cgroups**).
 - **Virtual Terminals & Shells:** `bash` is standard on Ubuntu; `/bin/sh` is often used inside minimal Alpine Docker containers.
+- **Boot flow:** Firmware starts the bootloader, the bootloader loads the kernel, and the kernel starts `systemd` as the first process (PID 1).
+- **Container isolation:** Containers share the host kernel but use namespaces for isolation and cgroups for resource limits.
+
+## A Simple Request Flow
+1. A user runs `curl` or opens an application.
+2. The application uses a system call to request work from the kernel.
+3. The kernel handles networking, files, memory, or process scheduling.
+4. Hardware performs the underlying operation and the result returns through the same layers.
 
 ## Basic to Advanced Commands
 

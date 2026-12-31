@@ -2,6 +2,19 @@
 
 Every Linux server (even minimal containers) includes `vi`. Knowing it saves you when Nano or VS Code aren't available.
 
+## First Editing Exercise
+
+```bash
+vi demo.txt
+```
+
+1. Press `i` to enter Insert mode.
+2. Type `Hello from Linux`.
+3. Press `Esc` to return to Normal mode.
+4. Type `:wq` and press Enter to save and quit.
+
+To exit an edit without saving, press `Esc`, type `:q!`, and press Enter.
+
 ## The 3 Modes
 1. **Normal (Command) Mode** — Default mode (press `Esc` to return here). Navigate, copy, delete, search.
 2. **Insert Mode** — Edit text (press `i`, `a`, or `o`).

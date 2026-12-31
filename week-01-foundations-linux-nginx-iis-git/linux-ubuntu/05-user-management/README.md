@@ -32,3 +32,27 @@
 | `adduser` | Interactive, user-friendly wrapper on Ubuntu/Debian | Creates `/home/devops` by default and copies files from `/etc/skel` | Prompts for a password and basic user information |
 
 Use `sudo useradd -m -s /bin/bash devops` when writing scripts or when you need to control account options explicitly. Use `sudo adduser devops` for a quick interactive setup on Ubuntu or Debian.
+
+## Common Account Workflow
+
+```bash
+# 1. Create an account
+sudo adduser devops
+
+# 2. Grant sudo access
+sudo usermod -aG sudo devops
+
+# 3. Verify the account and groups
+id devops
+groups devops
+
+# 4. Test the account
+su - devops
+whoami
+exit
+
+# 5. Remove the account later
+sudo userdel -r devops
+```
+
+> **Warning:** Log in to the account and verify required access before removing an existing user. `-r` permanently deletes the user's home directory and mail spool.
