@@ -409,7 +409,101 @@ The first command previews matching files under `/var/log/myapp`. The second rep
 
 `-mtime` counts complete 24-hour periods, so `-mtime +30` means more than 30 complete periods (roughly 31 days or older). Prefer `logrotate` for routine production log rotation; deleting a log file that a process still has open may not immediately free disk space.
 
-## 10. Microsoft SQL Server Backup Script
+## 10. Collect Errors from Many Log Files into One Report
+
+**Why use this:** Applications often write separate logs in different folders. Instead of opening each file, this script searches a directory tree and collects lines containing common error words into one report.
+
+**What it collects:** Matching lines from plain `.log` files and numbered rotations such as `.log.1`, `.log.2`. Each report line includes the source filename and line number. The script does not copy entire logs, delete files, or change the original logs. Compressed logs such as `.gz` are not searched.
+
+Save as `collect-errors.sh`:
+
+```bash
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+if [[ $# -ne 2 ]]; then
+    printf 'Usage: %s <log-directory> <new-report-file>\n' "$0" >&2
+    exit 2
+fi
+
+log_dir=$1
+output_file=$2
+
+if [[ ! -d $log_dir ]]; then
+    printf 'Error: log directory does not exist: %s\n' "$log_dir" >&2
+    exit 2
+fi
+log_dir=$(realpath -- "$log_dir")
+
+output_name=$(basename -- "$output_file")
+output_dir=$(dirname -- "$output_file")
+if [[ ! -d $output_dir || ! -w $output_dir ]]; then
+    printf 'Error: output directory must exist and be writable: %s\n' "$output_dir" >&2
+    exit 2
+fi
+output_dir=$(realpath -- "$output_dir")
+output_file="${output_dir}/${output_name}"
+
+if [[ $output_file == "$log_dir" || $output_file == "$log_dir/"* ]]; then
+    echo "Error: save the report outside the directory being searched." >&2
+    exit 2
+fi
+
+if [[ -e $output_file ]]; then
+    printf 'Error: report already exists; choose a new filename: %s\n' "$output_file" >&2
+    exit 1
+fi
+
+tmp_output=$(mktemp "${output_dir}/.error-report.XXXXXX")
+trap 'rm -f -- "$tmp_output"' EXIT
+
+{
+    printf '# Error lines collected from %s\n' "$log_dir"
+    printf '# Generated: %s\n\n' "$(date --iso-8601=seconds)"
+} > "$tmp_output"
+
+if ! find "$log_dir" -type f \( -name '*.log' -o -name '*.log.[0-9]*' \) -print0 |
+    while IFS= read -r -d '' log_file; do
+        if grep -inHE -- 'error|failed|fatal|exception' "$log_file" >> "$tmp_output"; then
+            :
+        else
+            grep_status=$?
+            if (( grep_status > 1 )); then
+                printf 'Error: could not read log file: %s\n' "$log_file" >&2
+                exit "$grep_status"
+            fi
+        fi
+    done
+then
+    echo "Error: search did not complete successfully; no report was written." >&2
+    exit 1
+fi
+
+mv -- "$tmp_output" "$output_file"
+printf 'Combined error report saved to: %s\n' "$output_file"
+```
+
+### Run the Script
+
+Make it executable, then pass the directory to search and a **new** report filename:
+
+```bash
+chmod +x collect-errors.sh
+sudo ./collect-errors.sh /var/log/myapp /tmp/myapp-error-report.txt
+```
+
+Use `sudo` only if your account cannot read the logs. The report directory must already exist, and the report file must not already exist. If the report exists, choose another name or deliberately move the old report first; this avoids silently overwriting previous results.
+
+Example report lines:
+
+```text
+/var/log/myapp/api.log:42:2026-12-31 ERROR database connection timed out
+/var/log/myapp/worker.log.1:18:FAILED to process job 827
+```
+
+`-i` makes the search case-insensitive, `-n` includes the line number, `-H` includes the source filename, and `-E` enables the `error|failed|fatal|exception` alternatives. To search for different terms, edit that pattern in the script. If no lines match, the report contains only its source and generated-time header.
+
+## 11. Microsoft SQL Server Backup Script
 
 **Purpose:** Request a native `.bak` backup of one named SQL Server database from a Linux host. This is useful for learning command-line database administration or automating a backup job.
 
@@ -520,7 +614,7 @@ Important details:
 - The script reports the SQL Server-side path. Copy the completed backup to separate durable storage and test restores as part of the backup plan.
 - Configure TLS correctly for SQL Server. Do not disable certificate validation to make a connection succeed.
 
-## 11. Run Scripts and Schedule Them
+## 12. Run Scripts and Schedule Them
 
 Run checks from the directory containing the script. `bash -n` parses the script for syntax errors without executing it; ShellCheck (if installed) reports common Bash mistakes. The final command below actually runs the backup, so use it only after configuring and testing the prerequisites above.
 
