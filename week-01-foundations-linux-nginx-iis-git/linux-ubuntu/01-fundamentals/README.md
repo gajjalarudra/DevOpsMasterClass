@@ -34,3 +34,30 @@ region (`export AWS_REGION=ap-south-1`) |
 staying logged in as `root` |
 | `reboot` / `shutdown -h now` | Restarts or powers off the server | Apply kernel patches or 
 gracefully stop instances |
+
+## Viewing Manual Pages
+
+Use the `man` command to view detailed help for Linux commands.
+
+```bash
+# View the manual for a command
+man grep
+
+# View the manual for user management commands
+man useradd
+man adduser
+man usermod
+man userdel
+man passwd
+
+# Search for manual pages containing a keyword
+man -k user
+```
+
+Navigation inside a manual page:
+
+- Press `Space` to move to the next page.
+- Press `b` to move to the previous page.
+- Press `/keyword` to search forward for a keyword.
+- Press `n` to find the next search result.
+- Press `q` to quit the manual.
