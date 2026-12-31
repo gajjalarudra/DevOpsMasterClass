@@ -158,7 +158,11 @@ The examples use Bash's `[[ ... ]]` test syntax. The spaces inside the brackets 
 | `-e "$path"` | Path exists (file, directory, or another filesystem object) |
 | `-r "$path"` | Path exists and is readable by this process |
 | `-w "$path"` | Path exists and is writable by this process |
+| `-x "$path"` | Path is executable (or a directory can be searched/entered) |
+| `-s "$path"` | Path exists and has a size greater than zero |
+| `-L "$path"` | Path is a symbolic link |
 | `-n "$value"` | String is not empty |
+| `-z "$value"` | String is empty |
 | `==` | Strings are equal; in `[[ ]]`, an unquoted wildcard on the right can be used as a pattern |
 | `!=` | Strings are not equal |
 | `=~` | Left-hand string matches a regular expression on the right |
@@ -168,6 +172,29 @@ The examples use Bash's `[[ ... ]]` test syntax. The spaces inside the brackets 
 | `(( number > 0 ))` | Arithmetic condition; compares numbers using arithmetic operators such as `<`, `>`, and `==` |
 
 For example, `[[ $# -lt 2 || $# -gt 3 ]]` is true when fewer than two **or** more than three arguments were supplied. `[[ ! -d $log_dir ]]` is true when the path is **not** a directory.
+
+### Example: Check What a Path Is
+
+```bash
+if [[ $# -ne 1 ]]; then
+    printf 'Usage: %s <path>\n' "$0" >&2
+    exit 2
+fi
+
+path=$1
+
+if [[ -f $path ]]; then
+    echo "It is a regular file."
+elif [[ -d $path ]]; then
+    echo "It is a directory."
+elif [[ -e $path ]]; then
+    echo "It exists, but it is not a regular file or directory."
+else
+    echo "The path does not exist."
+fi
+```
+
+Save this as `check-path.sh` and run `./check-path.sh /etc/passwd` or `./check-path.sh /var/log`. The order matters: `-e` is also true for files and directories, so check the more specific `-f` and `-d` cases before the general `-e` case.
 
 Some examples use `if ! command ...` rather than `[[ ... ]]`. Commands return an exit status: `0` means success and a non-zero number means failure. `!` reverses that result, so `if ! id "$username"` runs its `then` block when the `id` command fails (in this script, when the user does not exist).
 
@@ -258,6 +285,23 @@ done
 ```
 
 The `[[ -e $file ]] || continue` check prevents the unmatched pattern from being treated as a literal filename when no `.log` files exist.
+
+### While Loop: Repeat Until a Condition Changes
+
+A `while` loop repeats its commands as long as its condition is true. This example keeps asking until the user enters a non-empty OS name:
+
+```bash
+#!/usr/bin/env bash
+
+os_name=""
+while [[ -z $os_name ]]; do
+    read -r -p "Enter the OS name: " os_name
+done
+
+printf 'You entered: %s\n' "$os_name"
+```
+
+`-z "$os_name"` is true when the value is empty. If the user presses Enter without typing anything, the loop prompts again; once a value is entered, the condition becomes false and the loop ends.
 
 ## 6. Create a Linux User
 

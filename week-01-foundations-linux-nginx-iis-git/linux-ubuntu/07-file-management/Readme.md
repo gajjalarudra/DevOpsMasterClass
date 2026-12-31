@@ -11,6 +11,65 @@
 | `rm -rf folder/` | Force-deletes directory and all contents | Cleanup (always double-check path!) |
 | `ln -s /etc/nginx/sites-available/app.conf /etc/nginx/sites-enabled/` | Creates a symbolic link | Enable NGINX sites cleanly |
 
+## Hard Links and Symbolic (Soft) Links
+
+A **link** is another name or path used to access a file. Links are useful when the same file needs to be reachable from more than one location, such as enabling an NGINX site without copying its configuration.
+
+| Link type | What it points to | Important behavior |
+| :--- | :--- | :--- |
+| **Hard link** | The same underlying file data (inode) as the original | Both names refer to the same file. Changes through either name are visible through the other. It generally cannot link directories and must be on the same filesystem. Removing one name leaves the data available through the other name. |
+| **Symbolic link** (soft link) | A path to another file or directory | Can point across filesystems and can point to directories. If the target is moved or removed, the symbolic link becomes broken. |
+
+### Create and Inspect Links
+
+```bash
+# Create a small file to use in the examples
+printf 'Original content\n' > original.txt
+
+# Create a hard link named hard-link.txt
+ln original.txt hard-link.txt
+
+# Create a symbolic link named soft-link.txt
+ln -s original.txt soft-link.txt
+
+# Show inode numbers and link names
+ls -li original.txt hard-link.txt soft-link.txt
+
+# Show where the symbolic link points
+readlink soft-link.txt
+```
+
+In the `ls -li` output, `original.txt` and `hard-link.txt` have the same inode number; `soft-link.txt` has its own inode and stores a path to `original.txt`. The symbolic link target here is relative to the directory containing the link.
+
+### Observe How They Behave
+
+```bash
+# Editing through the hard link changes the shared file data
+printf 'Added through hard link\n' >> hard-link.txt
+cat original.txt
+
+# Removing the original name leaves the hard link usable
+rm original.txt
+cat hard-link.txt
+
+# The soft link now points to a missing path
+ls -l soft-link.txt
+cat soft-link.txt
+```
+
+These commands only alter the example files in the current directory. After the demo, remove the remaining examples with `rm hard-link.txt soft-link.txt`.
+
+### Remove a Link
+
+Use `rm` on the link's name; do not add a trailing slash to a symbolic link:
+
+```bash
+rm hard-link.txt
+rm soft-link.txt
+```
+
+Removing a hard link removes that name, not necessarily the file data if another hard link still exists. Removing a symbolic link removes only the link, not its target.
+
 ## Viewing, Filtering & Text Processing (Critical for Logs)
 
 | Command | Explanation | Where & How It's Used |
