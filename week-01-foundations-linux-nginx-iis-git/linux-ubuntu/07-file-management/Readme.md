@@ -28,3 +28,71 @@
 | `find /var/log -name "*.log" -mtime +7 -delete` | Finds and deletes files older than 7 days | Automated log cleanup jobs |
 | `tar -czvf backup.tar.gz /etc/nginx` | Compresses folder into `.tar.gz` archive | Create backups before upgrades |
 | `tar -xzvf backup.tar.gz -C /tmp/` | Extracts `.tar.gz` archive | Restore backups or unpack binaries |
+
+## Searching for Files with `find`
+
+`find` searches for files and directories by location and attributes such as name, size, type, owner, or modification time.
+
+```bash
+# Find a file by exact name
+find /etc -name "nginx.conf"
+
+# Find all .log files under /var/log
+find /var/log -type f -name "*.log"
+
+# Find directories named cache
+find /var/www -type d -name "cache"
+
+# Find files modified within the last 24 hours
+find /var/log -type f -mtime -1
+
+# Find files larger than 100 MB
+find /var -type f -size +100M
+
+# Delete .tmp files under /tmp
+find /tmp -type f -name "*.tmp" -delete
+```
+
+`find` can execute a command for each matching file:
+
+```bash
+# Change permissions for matching files
+find /opt/app -type f -name "*.conf" -exec chmod 640 {} \;
+
+# Print matching file sizes
+find /opt/app -type f -name "*.log" -exec ls -lh {} \;
+```
+
+Useful `find` options include `-name` for filename matching, `-type f` for regular files, `-type d` for directories, `-mtime` for modification time, `-size` for file size, and `-exec` for running a command on matches.
+
+## Searching Text with `grep`
+
+`grep` searches file contents and prints lines that match a text pattern.
+
+```bash
+# Find ERROR in a single file
+grep "ERROR" app.log
+
+# Ignore case while searching
+grep -i "error" app.log
+
+# Search recursively and show line numbers
+grep -rn "ERROR" /var/log/
+
+# Search for two patterns using extended regular expressions
+grep -iE "error|failed" app.log
+
+# Show lines that do not match a pattern
+grep -v "debug" app.log
+
+# Search a fixed text string instead of a regular expression
+grep -F "api.example.com" app.conf
+
+# Search multiple files and print only matching file names
+grep -rl "database" /opt/app/
+
+# Count matching lines
+grep -c "ERROR" app.log
+```
+
+Useful `grep` options include `-i` for case-insensitive matching, `-r` or `-R` for recursive search, `-n` for line numbers, `-E` for extended regular expressions, `-F` for fixed text, `-v` for lines that do not match, and `-l` for matching filenames.
