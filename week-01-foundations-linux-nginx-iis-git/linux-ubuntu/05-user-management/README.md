@@ -33,6 +33,30 @@
 
 Use `sudo useradd -m -s /bin/bash devops` when writing scripts or when you need to control account options explicitly. Use `sudo adduser devops` for a quick interactive setup on Ubuntu or Debian.
 
+## Granting Sudo Permissions
+
+On Ubuntu, adding a user to the `sudo` group grants them permission to run commands as an administrator. Only grant this access to trusted users because it gives broad control over the system.
+
+```bash
+# Add the user to the sudo group without removing their other groups
+sudo usermod -aG sudo devops
+
+# Confirm the group membership
+id devops
+groups devops
+```
+
+The `-aG` options mean **append** the user to the specified supplementary **group**. Do not omit `-a`: `usermod -G sudo devops` can remove the user's other supplementary group memberships.
+
+The user may need to sign out and back in for the new group membership to apply to their session. Then, from the `devops` account, verify sudo access:
+
+```bash
+sudo -l
+sudo whoami
+```
+
+`sudo whoami` should print `root` after the user enters their password. If you need to grant only specific commands rather than full administrator access, use `sudo visudo -f /etc/sudoers.d/<filename>` and define a narrowly scoped rule. Never edit `/etc/sudoers` directly with a regular text editor; `visudo` checks the syntax before saving.
+
 ## Common Account Workflow
 
 ```bash
