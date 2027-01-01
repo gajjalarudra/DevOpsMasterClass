@@ -1,4 +1,4 @@
-# Shell Scripting: Simple to Medium
+# Shell Scripting
 
 ## How to Run
 ```bash
